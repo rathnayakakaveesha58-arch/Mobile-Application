@@ -1,27 +1,108 @@
-<h1 align="center">Hi 👋, I'm Malindi Kaveesha</h1>
-<h3 align="center"> 👩‍💻🎓 Undergraduate Software Engineer</h3>
+# 🌱 Plant Care Mobile Application
 
-<p align="left"> <img src="https://komarev.com/ghpvc/?username=malindi-kaveesha&label=Profile%20views&color=0e75b6&style=flat" alt="malindi-kaveesha" /> </p>
+A premium, feature-rich React Native mobile application built with Expo and Firebase designed to help users track, manage, and care for their plants. Features include automated advisor guides, disease identification logs, detailed plant status tracking, and a dynamic interactive dashboard.
 
-- 🔭 I’m currently working on ****building cool web projects & improving my coding skills****
+---
 
-- 🌱 I’m currently learning ****Java, Html, and modern web development techniques****
+## 📱 Features
 
-- 👯 I’m looking to collaborate on ****open-source projects & creative web apps****
+- **🔐 Secure Authentication**: Integrated Firebase Authentication (Sign Up, Log In, Password Reset) with smooth screen transitions.
+- **📊 Interactive Dashboard**: A centralized hub showcasing recent activities, summary metrics, and quick action shortcuts.
+- **🌿 Plant Catalog & Details**: Add, update, and manage your collection of plants with custom statuses, age tracking, and care guidelines.
+- **🩺 Disease Diagnosis & History**: Logs to keep track of plant health status and disease history.
+- **💡 Smart Advisor**: Curated guides and tips specifically tailored for growing and nurturing different types of plants.
+- **⚙️ Profile & System Settings**: Access personalization options, dark/light theme switching, and custom notification configuration.
 
-- 🤝 I’m looking for help with ****optimizing my code and learning advanced Java concepts****
+---
 
-- 💬 Ask me about ****front-end development, GitHub profiles, and aesthetic designs****
+## 🛠️ Tech Stack & Architecture
 
-- 📫 How to reach me **rathnayakamakindi7@gmail.com**
+- **Framework**: [Expo](https://expo.dev/) (SDK 54) & [React Native](https://reactnative.dev/)
+- **Navigation**: [React Navigation 7](https://reactnavigation.org/) (Native Stack & Bottom Tabs)
+- **Database & Services**: [Firebase](https://firebase.google.com/) (Firestore, Auth) with local storage adapters and fallback mechanisms.
+- **State Management**: React Context API for Global Auth, Theme, and Transactions.
+- **Styling**: Modern, premium UI styled using React Native StyleSheet (custom palettes, smooth borders, shadows, and interactive state indicators).
 
-- ⚡ Fun fact ****I love turning ideas into functional websites & enjoy learning new tools every day!****
+---
 
-<h3 align="left">Connect with me:</h3>
-<p align="left">
-<a href="https://fb.com/malindi kaveesha" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/facebook.svg" alt="malindi kaveesha" height="30" width="40" /></a>
-<a href="https://instagram.com/makindi rathnayaka" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/instagram.svg" alt="makindi rathnayaka" height="30" width="40" /></a>
-</p>
+## 🚀 Installation & Setup
 
-<h3 align="left">Languages and Tools:</h3>
-<p align="left"> <a href="https://developer.android.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/android/android-original-wordmark.svg" alt="android" width="40" height="40"/> </a> <a href="https://www.w3schools.com/cpp/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/cplusplus/cplusplus-original.svg" alt="cplusplus" width="40" height="40"/> </a> <a href="https://www.w3schools.com/cs/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/csharp/csharp-original.svg" alt="csharp" width="40" height="40"/> </a> <a href="https://www.w3schools.com/css/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original-wordmark.svg" alt="css3" width="40" height="40"/> </a> <a href="https://www.docker.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/docker/docker-original-wordmark.svg" alt="docker" width="40" height="40"/> </a> <a href="https://www.figma.com/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/figma/figma-icon.svg" alt="figma" width="40" height="40"/> </a> <a href="https://www.w3.org/html/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original-wordmark.svg" alt="html5" width="40" height="40"/> </a> <a href="https://www.java.com" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/java/java-original.svg" alt="java" width="40" height="40"/> </a> <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/javascript/javascript-original.svg" alt="javascript" width="40" height="40"/> </a> <a href="https://www.microsoft.com/en-us/sql-server" target="_blank" rel="noreferrer"> <img src="https://www.svgrepo.com/show/303229/microsoft-sql-server-logo.svg" alt="mssql" width="40" height="40"/> </a> <a href="https://www.mysql.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/mysql/mysql-original-wordmark.svg" alt="mysql" width="40" height="40"/> </a> <a href="https://nestjs.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/nestjs/nestjs-plain.svg" alt="nestjs" width="40" height="40"/> </a> <a href="https://nodejs.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/nodejs/nodejs-original-wordmark.svg" alt="nodejs" width="40" height="40"/> </a> <a href="https://www.oracle.com/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/oracle/oracle-original.svg" alt="oracle" width="40" height="40"/> </a> <a href="https://www.postgresql.org" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/postgresql/postgresql-original-wordmark.svg" alt="postgresql" width="40" height="40"/> </a> <a href="https://pytorch.org/" target="_blank" rel="noreferrer"> <img src="https://www.vectorlogo.zone/logos/pytorch/pytorch-icon.svg" alt="pytorch" width="40" height="40"/> </a> <a href="https://reactjs.org/" target="_blank" rel="noreferrer"> <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/react/react-original-wordmark.svg" alt="react" width="40" height="40"/> </a> </p>
+Follow these steps to set up and run the project locally on your machine:
+
+### Prerequisiets
+
+- Install **Node.js** (v18 or higher recommended)
+- Install **Git**
+- Install the Expo Go app on your [iOS](https://apps.apple.com/app/expo-go/id984023788) or [Android](https://play.google.com/store/apps/details?id=host.exp.exponent) device to test the application on a physical device.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/rathnayakakaveesha58-arch/Mobile-Application.git
+cd Mobile-Application
+```
+
+### 2. Install Dependencies
+
+Install all project dependencies using npm:
+
+```bash
+npm install
+```
+
+### 3. Environment Configuration
+
+Create a `.env` file in the root directory based on the `.env.example` template:
+
+```bash
+cp .env.example .env
+```
+
+Open the newly created `.env` file and replace the placeholder credentials with your own Firebase Project Configuration keys:
+
+```ini
+EXPO_PUBLIC_FIREBASE_API_KEY=your_api_key_here
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your_auth_domain_here
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id_here
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your_storage_bucket_here
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id_here
+EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id_here
+```
+
+### 4. Run the Application
+
+Start the Expo Development Server:
+
+```bash
+npm start
+```
+
+Use the following hotkeys on your terminal window to launch the app:
+- Press `a` to run on an Android Emulator.
+- Press `i` to run on an iOS Simulator.
+- Scan the QR code using the **Expo Go** app on your physical device.
+
+---
+
+## 📂 Project Directory Structure
+
+```text
+├── .expo/                 # Expo build configurations
+├── assets/                # App icons, splash screens, and images
+├── src/
+│   ├── components/        # Reusable UI components (GoalItem, Custom Inputs, Buttons)
+│   ├── config/            # Firebase client setup and service adapters
+│   ├── context/           # React State Contexts (AuthContext, ThemeContext, PlantContext)
+│   ├── navigation/        # Stack and Bottom Tab Navigators
+│   └── screens/           # Main screen components (Dashboard, Plants, Advisor, settings)
+├── App.js                 # App entry component
+├── app.json               # Expo configuration settings
+├── package.json           # Node dependencies and scripts
+└── README.md              # Project documentation
+```
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
