@@ -9,7 +9,7 @@ export const AuthProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Listen for auth state changes (works for real Firebase or local AsyncStorage mock)
+    // Listen for auth state changes
     const unsubscribe = authService.onAuthStateChanged((usr) => {
       setUser(usr);
       setLoading(false);
@@ -35,8 +35,6 @@ export const AuthProvider = ({ children }) => {
         errMsg = "No account found with this email.";
       } else if (err.code === 'auth/wrong-password' || err.message === 'auth/wrong-password') {
         errMsg = "Incorrect password.";
-      } else if (err.code === 'auth/invalid-email' || err.message === 'auth/invalid-email') {
-        errMsg = "Please enter a valid email address.";
       }
       setError(errMsg);
       return { success: false, error: errMsg };
@@ -58,8 +56,6 @@ export const AuthProvider = ({ children }) => {
         errMsg = "This email is already registered.";
       } else if (err.code === 'auth/weak-password' || err.message === 'auth/weak-password') {
         errMsg = "Password should be at least 6 characters.";
-      } else if (err.code === 'auth/invalid-email' || err.message === 'auth/invalid-email') {
-        errMsg = "Please enter a valid email address.";
       }
       setError(errMsg);
       return { success: false, error: errMsg };
@@ -78,10 +74,69 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const forgotPassword = async (email) => {
+    setError(null);
+    try {
+      await authService.resetPassword(email.trim());
+      return { success: true };
+    } catch (err) {
+      let errMsg = "Failed to send reset link.";
+      if (err.code === 'auth/user-not-found' || err.message === 'auth/user-not-found') {
+        errMsg = "No user found with this email address.";
+      } else if (err.code === 'auth/invalid-email' || err.message === 'auth/invalid-email') {
+        errMsg = "Please enter a valid email address.";
+      }
+      setError(errMsg);
+      return { success: false, error: errMsg };
+    }
+  };
+
+  const updateProfileInfo = async (displayName) => {
+    setError(null);
+    try {
+      const updatedUser = await authService.updateProfileInfo(displayName.trim());
+      setUser({ ...user, displayName: updatedUser.displayName });
+      return { success: true };
+    } catch (err) {
+      console.error("Profile update error", err);
+      setError("Failed to update profile name.");
+      return { success: false, error: err.message };
+    }
+  };
+
+  const changePassword = async (currentPassword, newPassword) => {
+    setError(null);
+    try {
+      await authService.changePassword(currentPassword, newPassword);
+      return { success: true };
+    } catch (err) {
+      console.error("Password update error", err);
+      let errMsg = "Failed to change password. Make sure current password is correct.";
+      if (err.code === 'auth/invalid-credential' || err.message === 'auth/invalid-credential') {
+        errMsg = "Current password is incorrect.";
+      } else if (err.code === 'auth/weak-password' || err.message === 'auth/weak-password') {
+        errMsg = "New password must be at least 6 characters.";
+      }
+      setError(errMsg);
+      return { success: false, error: errMsg };
+    }
+  };
+
   const clearError = () => setError(null);
 
   return (
-    <AuthContext.Provider value={{ user, loading, error, login, register, logout, clearError }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      loading, 
+      error, 
+      login, 
+      register, 
+      logout, 
+      forgotPassword, 
+      updateProfileInfo, 
+      changePassword,
+      clearError 
+    }}>
       {children}
     </AuthContext.Provider>
   );

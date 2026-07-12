@@ -5,35 +5,35 @@ import { useColorScheme as RNUseColorScheme } from 'react-native';
 const ThemeContext = createContext();
 
 const LIGHT_PALETTE = {
-  background: '#F8F9FA',
+  background: '#F4F7F5', // Soft, very light mint/grey
   card: '#FFFFFF',
-  textPrimary: '#1E293B',
-  textSecondary: '#64748B',
-  primary: '#4F46E5', // Indigo
-  primaryLight: '#EEF2F6',
-  income: '#10B981', // Emerald
-  expense: '#EF4444', // Rose
-  accent: '#F59E0B', // Amber
-  border: '#E2E8F0',
-  shadow: '#0F172A',
-  inputBackground: '#F1F5F9',
+  textPrimary: '#111E15', // Deep dark green-black
+  textSecondary: '#526356', // Muted slate-green
+  primary: '#16A34A', // Vibrant botanical Green
+  primaryLight: '#E8F5E9', // Soft light green
+  income: '#10B981', // Emerald for active/healthy states
+  expense: '#EF4444', // Coral red for alerts/delete
+  accent: '#F59E0B', // Amber for sunlight/moderate warnings
+  border: '#E1EBE3', // Muted border
+  shadow: '#0C1E11',
+  inputBackground: '#EDF2EE', // Soft green-grey input bg
   tabBar: '#FFFFFF',
 };
 
 const DARK_PALETTE = {
-  background: '#0F172A', // Slate 900
-  card: '#1E293B', // Slate 800
-  textPrimary: '#F8FAFC',
-  textSecondary: '#94A3B8',
-  primary: '#818CF8', // Indigo 400
-  primaryLight: '#312E81',
-  income: '#34D399', // Emerald 400
-  expense: '#F87171', // Rose 400
-  accent: '#FBBF24', // Amber 400
-  border: '#334155',
+  background: '#0B0F0C', // Deep black-green
+  card: '#141A16', // Dark green card bg
+  textPrimary: '#F1F7F3', // Light off-white green
+  textSecondary: '#8B9E90', // Soft grey-green
+  primary: '#4CAF50', // Brighter green for readability in dark mode
+  primaryLight: '#18301B', // Dark forest green
+  income: '#34D399', // Emerald
+  expense: '#F87171', // Rose
+  accent: '#FBBF24', // Amber
+  border: '#222B24', // Border color
   shadow: '#000000',
-  inputBackground: '#0F172A',
-  tabBar: '#1E293B',
+  inputBackground: '#0B0F0C',
+  tabBar: '#141A16',
 };
 
 export const ThemeProvider = ({ children }) => {

@@ -5,7 +5,11 @@ import {
   signInWithEmailAndPassword, 
   createUserWithEmailAndPassword, 
   signOut,
-  updateProfile
+  updateProfile,
+  sendPasswordResetEmail,
+  updatePassword,
+  reauthenticateWithCredential,
+  EmailAuthProvider
 } from 'firebase/auth';
 import { 
   getFirestore, 
@@ -24,13 +28,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Placeholder firebase credentials. 
 // The user can replace these with their own config in Firebase console.
 const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || "AIzaSyA45u9DpArVxQg03JIczh2PFAA8QK-Rvio",
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || "test-5a2b7.firebaseapp.com",
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || "test-5a2b7",
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || "test-5a2b7.firebasestorage.app",
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "969460807890",
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || "1:969460807890:web:b03729b98fdec9be55950b",
+  measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || "G-5E1EQ4J1JQ"
 };
+
 
 // Check if credentials have been replaced with real ones
 const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_");
@@ -48,7 +54,7 @@ if (isConfigured) {
         persistence: getReactNativePersistence(AsyncStorage)
       });
       db = getFirestore(app);
-      console.log("Firebase initialized successfully.");
+      console.log("Firebase initialized successfully for SaveWise.");
     } else {
       app = getApps()[0];
       auth = initializeAuth(app);
@@ -68,7 +74,6 @@ if (isConfigured) {
 const mockAuthListeners = new Set();
 let mockCurrentUser = null;
 
-// Helper to load current user from storage
 const initMockAuth = async () => {
   try {
     const userStr = await AsyncStorage.getItem('@mock_user');
@@ -89,11 +94,11 @@ const notifyMockAuthListeners = () => {
 const mockAuthService = {
   onAuthStateChanged: (callback) => {
     mockAuthListeners.add(callback);
-    callback(mockCurrentUser); // Emit current state immediately
+    callback(mockCurrentUser);
     return () => mockAuthListeners.delete(callback);
   },
   register: async (email, password, displayName) => {
-    await new Promise(resolve => setTimeout(resolve, 800)); // Simulate network latency
+    await new Promise(resolve => setTimeout(resolve, 800));
     const usersStr = await AsyncStorage.getItem('@mock_users') || '[]';
     const users = JSON.parse(usersStr);
     
@@ -104,14 +109,14 @@ const mockAuthService = {
     const newUser = {
       uid: 'mock-user-' + Math.random().toString(36).substring(2, 9),
       email: email.toLowerCase(),
-      password, // In a real app password is encrypted
+      password,
       displayName: displayName || email.split('@')[0],
+      createdAt: new Date().toISOString()
     };
 
     users.push(newUser);
     await AsyncStorage.setItem('@mock_users', JSON.stringify(users));
     
-    // Auto-login after registration
     mockCurrentUser = { uid: newUser.uid, email: newUser.email, displayName: newUser.displayName };
     await AsyncStorage.setItem('@mock_user', JSON.stringify(mockCurrentUser));
     notifyMockAuthListeners();
@@ -137,60 +142,102 @@ const mockAuthService = {
     mockCurrentUser = null;
     await AsyncStorage.removeItem('@mock_user');
     notifyMockAuthListeners();
+  },
+  resetPassword: async (email) => {
+    await new Promise(resolve => setTimeout(resolve, 600));
+    const usersStr = await AsyncStorage.getItem('@mock_users') || '[]';
+    const users = JSON.parse(usersStr);
+    if (!users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+      throw new Error("auth/user-not-found");
+    }
+    return true; // simulated reset email
+  },
+  updateProfileInfo: async (displayName) => {
+    if (!mockCurrentUser) throw new Error("No user logged in");
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Update local session
+    mockCurrentUser.displayName = displayName;
+    await AsyncStorage.setItem('@mock_user', JSON.stringify(mockCurrentUser));
+    
+    // Update database register
+    const usersStr = await AsyncStorage.getItem('@mock_users') || '[]';
+    const users = JSON.parse(usersStr);
+    const index = users.findIndex(u => u.uid === mockCurrentUser.uid);
+    if (index !== -1) {
+      users[index].displayName = displayName;
+      await AsyncStorage.setItem('@mock_users', JSON.stringify(users));
+    }
+    notifyMockAuthListeners();
+    return mockCurrentUser;
+  },
+  changePassword: async (currentPassword, newPassword) => {
+    if (!mockCurrentUser) throw new Error("No user logged in");
+    await new Promise(resolve => setTimeout(resolve, 600));
+    
+    const usersStr = await AsyncStorage.getItem('@mock_users') || '[]';
+    const users = JSON.parse(usersStr);
+    const index = users.findIndex(u => u.uid === mockCurrentUser.uid);
+    if (index === -1 || users[index].password !== currentPassword) {
+      throw new Error("auth/invalid-credential");
+    }
+    
+    users[index].password = newPassword;
+    await AsyncStorage.setItem('@mock_users', JSON.stringify(users));
+    return true;
   }
 };
 
 const mockDbService = {
-  getTransactions: async (userId) => {
+  getGoals: async (userId) => {
     await new Promise(resolve => setTimeout(resolve, 500));
-    const allTransactionsStr = await AsyncStorage.getItem('@mock_transactions') || '[]';
-    const allTransactions = JSON.parse(allTransactionsStr);
-    // Filter by current user
-    const filtered = allTransactions.filter(t => t.userId === userId);
-    // Sort by date descending
-    return filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+    const allGoalsStr = await AsyncStorage.getItem('@mock_goals') || '[]';
+    const allGoals = JSON.parse(allGoalsStr);
+    const filtered = allGoals.filter(g => g.userId === userId);
+    // Sort goals by targetDate ascending
+    return filtered.sort((a, b) => new Date(a.targetDate) - new Date(b.targetDate));
   },
-  addTransaction: async (userId, transaction) => {
+  addGoal: async (userId, goal) => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    const allTransactionsStr = await AsyncStorage.getItem('@mock_transactions') || '[]';
-    const allTransactions = JSON.parse(allTransactionsStr);
+    const allGoalsStr = await AsyncStorage.getItem('@mock_goals') || '[]';
+    const allGoals = JSON.parse(allGoalsStr);
     
-    const newTransaction = {
-      id: 'mock-tx-' + Math.random().toString(36).substring(2, 9),
+    const newGoal = {
+      id: 'mock-goal-' + Math.random().toString(36).substring(2, 9),
       userId,
-      ...transaction,
+      ...goal,
       createdAt: new Date().toISOString()
     };
     
-    allTransactions.push(newTransaction);
-    await AsyncStorage.setItem('@mock_transactions', JSON.stringify(allTransactions));
-    return newTransaction;
+    allGoals.push(newGoal);
+    await AsyncStorage.setItem('@mock_goals', JSON.stringify(allGoals));
+    return newGoal;
   },
-  updateTransaction: async (userId, transactionId, updatedFields) => {
+  updateGoal: async (userId, goalId, updatedFields) => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    const allTransactionsStr = await AsyncStorage.getItem('@mock_transactions') || '[]';
-    const allTransactions = JSON.parse(allTransactionsStr);
+    const allGoalsStr = await AsyncStorage.getItem('@mock_goals') || '[]';
+    const allGoals = JSON.parse(allGoalsStr);
     
-    const index = allTransactions.findIndex(t => t.id === transactionId && t.userId === userId);
-    if (index === -1) throw new Error("Transaction not found");
+    const index = allGoals.findIndex(g => g.id === goalId && g.userId === userId);
+    if (index === -1) throw new Error("Goal not found");
     
-    allTransactions[index] = {
-      ...allTransactions[index],
+    allGoals[index] = {
+      ...allGoals[index],
       ...updatedFields,
       updatedAt: new Date().toISOString()
     };
     
-    await AsyncStorage.setItem('@mock_transactions', JSON.stringify(allTransactions));
-    return allTransactions[index];
+    await AsyncStorage.setItem('@mock_goals', JSON.stringify(allGoals));
+    return allGoals[index];
   },
-  deleteTransaction: async (userId, transactionId) => {
+  deleteGoal: async (userId, goalId) => {
     await new Promise(resolve => setTimeout(resolve, 200));
-    const allTransactionsStr = await AsyncStorage.getItem('@mock_transactions') || '[]';
-    const allTransactions = JSON.parse(allTransactionsStr);
+    const allGoalsStr = await AsyncStorage.getItem('@mock_goals') || '[]';
+    const allGoals = JSON.parse(allGoalsStr);
     
-    const filtered = allTransactions.filter(t => !(t.id === transactionId && t.userId === userId));
-    await AsyncStorage.setItem('@mock_transactions', JSON.stringify(filtered));
-    return transactionId;
+    const filtered = allGoals.filter(g => !(g.id === goalId && g.userId === userId));
+    await AsyncStorage.setItem('@mock_goals', JSON.stringify(filtered));
+    return goalId;
   }
 };
 
@@ -225,18 +272,50 @@ export const authService = {
       return mockAuthService.logout();
     }
     await signOut(auth);
+  },
+  resetPassword: async (email) => {
+    if (useMock) {
+      return mockAuthService.resetPassword(email);
+    }
+    await sendPasswordResetEmail(auth, email);
+    return true;
+  },
+  updateProfileInfo: async (displayName) => {
+    if (useMock) {
+      return mockAuthService.updateProfileInfo(displayName);
+    }
+    const user = auth.currentUser;
+    if (user) {
+      await updateProfile(user, { displayName });
+      return user;
+    }
+    throw new Error("No user active");
+  },
+  changePassword: async (currentPassword, newPassword) => {
+    if (useMock) {
+      return mockAuthService.changePassword(currentPassword, newPassword);
+    }
+    const user = auth.currentUser;
+    if (user) {
+      // Reauthenticate user
+      const credential = EmailAuthProvider.credential(user.email, currentPassword);
+      await reauthenticateWithCredential(user, credential);
+      await updatePassword(user, newPassword);
+      return true;
+    }
+    throw new Error("No user active");
   }
 };
 
 export const dbService = {
-  getTransactions: async (userId) => {
+  getGoals: async (userId) => {
     if (useMock) {
-      return mockDbService.getTransactions(userId);
+      return mockDbService.getGoals(userId);
     }
     const q = query(
-      collection(db, "transactions"), 
+      collection(db, "goals"), 
       where("userId", "==", userId),
-      orderBy("date", "desc")
+      orderBy("targetDate", "asc")
     );
     const querySnapshot = await getDocs(q);
     const list = [];
@@ -245,33 +324,33 @@ export const dbService = {
     });
     return list;
   },
-  addTransaction: async (userId, transaction) => {
+  addGoal: async (userId, goal) => {
     if (useMock) {
-      return mockDbService.addTransaction(userId, transaction);
+      return mockDbService.addGoal(userId, goal);
     }
-    const txData = {
+    const goalData = {
       userId,
-      ...transaction,
+      ...goal,
       createdAt: new Date().toISOString()
     };
-    const docRef = await addDoc(collection(db, "transactions"), txData);
-    return { id: docRef.id, ...txData };
+    const docRef = await addDoc(collection(db, "goals"), goalData);
+    return { id: docRef.id, ...goalData };
   },
-  updateTransaction: async (userId, transactionId, updatedFields) => {
+  updateGoal: async (userId, goalId, updatedFields) => {
     if (useMock) {
-      return mockDbService.updateTransaction(userId, transactionId, updatedFields);
+      return mockDbService.updateGoal(userId, goalId, updatedFields);
     }
-    const docRef = doc(db, "transactions", transactionId);
+    const docRef = doc(db, "goals", goalId);
     await updateDoc(docRef, updatedFields);
-    return { id: transactionId, ...updatedFields };
+    return { id: goalId, ...updatedFields };
   },
-  deleteTransaction: async (userId, transactionId) => {
+  deleteGoal: async (userId, goalId) => {
     if (useMock) {
-      return mockDbService.deleteTransaction(userId, transactionId);
+      return mockDbService.deleteGoal(userId, goalId);
     }
-    const docRef = doc(db, "transactions", transactionId);
+    const docRef = doc(db, "goals", goalId);
     await deleteDoc(docRef);
-    return transactionId;
+    return goalId;
   }
 };
 
